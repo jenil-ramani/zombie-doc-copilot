@@ -43,9 +43,26 @@
   .problem-card h3 { font-size: 18px; font-weight: 600; color: #ff6b6b; margin-bottom: 8px; }
   .problem-card p { font-size: 14px; color: #8b949e; line-height: 1.5; }
 
-  /* Slide 3 - Solution */
-  .slide-3 { background: linear-gradient(135deg, #0a1a0a 0%, #102d10 100%); }
-  .slide-3 h2 { font-size: 42px; font-weight: 700; color: #22c55e; margin-bottom: 40px; }
+  /* Slide 3 - Rules */
+  .slide-3 { background: linear-gradient(135deg, #0a0a1a 0%, #10102d 100%); }
+  .slide-3 h2 { font-size: 42px; font-weight: 700; color: #a78bfa; margin-bottom: 12px; }
+  .slide-3 .subtitle { font-size: 16px; color: #8b949e; margin-bottom: 36px; }
+  .rules-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; max-width: 960px; width: 100%; }
+  .rule-card {
+    background: rgba(167,139,250,0.08);
+    border: 1px solid rgba(167,139,250,0.25);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: left;
+  }
+  .rule-card .icon { font-size: 28px; margin-bottom: 10px; }
+  .rule-card h3 { font-size: 15px; font-weight: 600; color: #a78bfa; margin-bottom: 6px; }
+  .rule-card p { font-size: 13px; color: #8b949e; line-height: 1.4; }
+  .rule-card .points { margin-top: 10px; font-size: 12px; font-weight: 700; color: #ff6b6b; }
+
+  /* Slide 4 - Solution */
+  .slide-4 { background: linear-gradient(135deg, #0a1a0a 0%, #102d10 100%); }
+  .slide-4 h2 { font-size: 42px; font-weight: 700; color: #22c55e; margin-bottom: 40px; }
   .solution-steps { display: flex; flex-direction: column; gap: 16px; max-width: 700px; width: 100%; }
   .step {
     display: flex;
@@ -70,9 +87,9 @@
   .step h3 { font-size: 16px; font-weight: 600; color: #22c55e; margin-bottom: 4px; }
   .step p { font-size: 13px; color: #8b949e; }
 
-  /* Slide 4 - Score */
-  .slide-4 { background: linear-gradient(135deg, #0d1117 0%, #1a1f2e 100%); }
-  .slide-4 h2 { font-size: 42px; font-weight: 700; color: #fff; margin-bottom: 40px; }
+  /* Slide 5 - Score */
+  .slide-5 { background: linear-gradient(135deg, #0d1117 0%, #1a1f2e 100%); }
+  .slide-5 h2 { font-size: 42px; font-weight: 700; color: #fff; margin-bottom: 40px; }
   .score-grid { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; max-width: 800px; }
   .score-card {
     border-radius: 12px;
@@ -97,11 +114,11 @@
   }
   .formula strong { color: #fff; }
 
-  /* Slide 5 - Thank You */
-  .slide-5 { background: linear-gradient(135deg, #0d1117 0%, #1a1f2e 100%); }
-  .slide-5 .emoji { font-size: 80px; margin-bottom: 24px; }
-  .slide-5 h2 { font-size: 48px; font-weight: 800; color: #ff4444; margin-bottom: 16px; }
-  .slide-5 p { font-size: 20px; color: #8b949e; max-width: 500px; }
+  /* Slide 6 - Thank You */
+  .slide-6 { background: linear-gradient(135deg, #0d1117 0%, #1a1f2e 100%); }
+  .slide-6 .emoji { font-size: 80px; margin-bottom: 24px; }
+  .slide-6 h2 { font-size: 48px; font-weight: 800; color: #ff4444; margin-bottom: 16px; }
+  .slide-6 p { font-size: 20px; color: #8b949e; max-width: 500px; }
 
   /* Navigation */
   .nav {
@@ -137,7 +154,7 @@
 <div class="slide slide-1 active">
   <div class="emoji">🧟</div>
   <h1>Zombie Doc Copilot</h1>
-  <p>AI-powered tool to detect dead, orphaned, and abandoned documents in legal eDiscovery</p>
+  <p>AI-powered tool to find old, forgotten, and useless documents before they cause problems</p>
 </div>
 
 <!-- Slide 2: Problem -->
@@ -146,78 +163,122 @@
   <div class="problem-grid">
     <div class="problem-card">
       <div class="icon">📁</div>
-      <h3>Millions of Documents</h3>
-      <p>Legal teams store massive document collections with no way to identify what is still relevant.</p>
+      <h3>Too Many Documents</h3>
+      <p>Legal teams keep thousands of files. No one knows which ones still matter.</p>
     </div>
     <div class="problem-card">
       <div class="icon">💸</div>
-      <h3>Costs $18,000+ per GB</h3>
-      <p>eDiscovery review is extremely expensive. Reviewing dead documents wastes time and money.</p>
+      <h3>Wastes Time and Money</h3>
+      <p>Going through useless files during legal review costs a lot of time and money.</p>
     </div>
     <div class="problem-card">
       <div class="icon">👻</div>
       <h3>Zombie Documents</h3>
-      <p>Orphaned emails, unsigned contracts, empty files — no owner, no recipients, no purpose.</p>
+      <p>Old emails no one reads, files no one owns, documents no one knows exist — just sitting there, wasting space.</p>
     </div>
     <div class="problem-card">
       <div class="icon">⚖️</div>
-      <h3>Legal Liability</h3>
-      <p>Retaining wrong documents or missing key ones during litigation creates serious legal risk.</p>
+      <h3>Legal Risk</h3>
+      <p>Keeping the wrong files or missing important ones can cause serious legal trouble.</p>
     </div>
   </div>
 </div>
 
-<!-- Slide 3: Solution -->
+<!-- Slide 3: Rules — How We Identify -->
 <div class="slide slide-3">
+  <h2>🔍 How We Identify a Zombie Document</h2>
+  <p class="subtitle">Our rules engine checks every document for these warning signs</p>
+  <div class="rules-grid">
+    <div class="rule-card">
+      <div class="icon">👤</div>
+      <h3>Missing Author</h3>
+      <p>No one owns this file — who created it?</p>
+      <div class="points">+20 points</div>
+    </div>
+    <div class="rule-card">
+      <div class="icon">📧</div>
+      <h3>No Recipients</h3>
+      <p>Email was never sent to anyone.</p>
+      <div class="points">+25 points</div>
+    </div>
+    <div class="rule-card">
+      <div class="icon">📄</div>
+      <h3>Empty File</h3>
+      <p>File exists but has no real content inside.</p>
+      <div class="points">+15 points</div>
+    </div>
+    <div class="rule-card">
+      <div class="icon">📅</div>
+      <h3>No Date</h3>
+      <p>No record of when this was made or changed.</p>
+      <div class="points">+10 points</div>
+    </div>
+    <div class="rule-card">
+      <div class="icon">✉️</div>
+      <h3>No Sender</h3>
+      <p>Email with no sender — who wrote this?</p>
+      <div class="points">+20 points</div>
+    </div>
+    <div class="rule-card">
+      <div class="icon">📎</div>
+      <h3>Stub / Placeholder</h3>
+      <p>A file that was started but never filled in.</p>
+      <div class="points">+15 points</div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 4: Solution -->
+<div class="slide slide-4">
   <h2>✅ Our Solution</h2>
   <div class="solution-steps">
     <div class="step">
       <div class="step-num">1</div>
       <div>
         <h3>Upload Any Document</h3>
-        <p>Supports PDF, DOCX, XLSX, EML, MSG, TXT — all processed locally, no data leaves your device.</p>
+        <p>Works with PDF, DOCX, XLSX, EML, MSG, TXT — everything stays on your device.</p>
       </div>
     </div>
     <div class="step">
       <div class="step-num">2</div>
       <div>
-        <h3>Rules Engine Scans for Zombie Signals</h3>
-        <p>Detects missing ownership, no recipients, empty content, orphaned metadata and more.</p>
+        <h3>Rules Engine Checks for Warning Signs</h3>
+        <p>Looks for missing owner, no recipients, empty content, and more.</p>
       </div>
     </div>
     <div class="step">
       <div class="step-num">3</div>
       <div>
-        <h3>AI Analyzes Content (Groq LLaMA)</h3>
-        <p>Deep content analysis finds context signals that rules alone cannot catch.</p>
+        <h3>AI Reads the Content (Groq LLaMA)</h3>
+        <p>AI goes deeper and finds problems that simple rules cannot catch.</p>
       </div>
     </div>
     <div class="step">
       <div class="step-num">4</div>
       <div>
-        <h3>Get Score + Recommendation</h3>
-        <p>Every document gets a Zombie Score 0–100 with a clear action: Keep, Review, or Archive.</p>
+        <h3>Get a Score and a Clear Next Step</h3>
+        <p>Every file gets a score from 0 to 100 — Keep, Review, or Archive.</p>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Slide 4: Scoring -->
-<div class="slide slide-4">
-  <h2>📊 Zombie Scoring System</h2>
+<!-- Slide 5: Scoring -->
+<div class="slide slide-5">
+  <h2>📊 Zombie Score</h2>
   <div class="score-grid">
-    <div class="score-card green">🟢 0–30<span>Clean Risk — Keep</span></div>
-    <div class="score-card yellow">🟡 31–59<span>Medium Risk — Review</span></div>
-    <div class="score-card orange">🟠 60–79<span>High Risk — Update</span></div>
-    <div class="score-card red">🔴 80–100<span>Critical Risk — Archive</span></div>
+    <div class="score-card green">🟢 0–30<span>Safe — Keep it</span></div>
+    <div class="score-card yellow">🟡 31–59<span>Check it — Maybe update</span></div>
+    <div class="score-card orange">🟠 60–79<span>Old — Needs attention</span></div>
+    <div class="score-card red">🔴 80–100<span>Dead — Archive it</span></div>
   </div>
   <div class="formula">
     <strong>Final Score</strong> = (Rules Score × 55%) + (AI Score × 45%)
   </div>
 </div>
 
-<!-- Slide 5: Thank You -->
-<div class="slide slide-5">
+<!-- Slide 6: Thank You -->
+<div class="slide slide-6">
   <div class="emoji">🧟</div>
   <h2>Zombie Doc Copilot</h2>
   <p>Killing Dead Documents So You Don't Have To</p>
@@ -226,7 +287,7 @@
 <!-- Navigation -->
 <div class="nav">
   <button onclick="prev()">← Prev</button>
-  <span class="counter" id="counter">1 / 5</span>
+  <span class="counter" id="counter">1 / 6</span>
   <button onclick="next()">Next →</button>
 </div>
 
