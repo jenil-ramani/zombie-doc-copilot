@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Zombie Doc Copilot</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0d1117; color: #fff; }
+
+  .slide {
+    display: none;
+    width: 100vw; height: 100vh;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 60px;
+    text-align: center;
+    animation: fadeIn 0.5s ease;
+  }
+  .slide.active { display: flex; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Slide 1 - Title */
+  .slide-1 { background: linear-gradient(135deg, #0d1117 0%, #1a1f2e 100%); }
+  .slide-1 .emoji { font-size: 80px; margin-bottom: 20px; }
+  .slide-1 h1 { font-size: 56px; font-weight: 800; color: #ff4444; margin-bottom: 16px; }
+  .slide-1 p { font-size: 22px; color: #8b949e; max-width: 600px; }
+
+  /* Slide 2 - Problem */
+  .slide-2 { background: linear-gradient(135deg, #1a0a0a 0%, #2d1010 100%); }
+  .slide-2 h2 { font-size: 42px; font-weight: 700; color: #ff4444; margin-bottom: 40px; }
+  .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 900px; }
+  .problem-card {
+    background: rgba(255,68,68,0.1);
+    border: 1px solid rgba(255,68,68,0.3);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: left;
+  }
+  .problem-card .icon { font-size: 32px; margin-bottom: 12px; }
+  .problem-card h3 { font-size: 18px; font-weight: 600; color: #ff6b6b; margin-bottom: 8px; }
+  .problem-card p { font-size: 14px; color: #8b949e; line-height: 1.5; }
+
+  /* Slide 3 - Solution */
+  .slide-3 { background: linear-gradient(135deg, #0a1a0a 0%, #102d10 100%); }
+  .slide-3 h2 { font-size: 42px; font-weight: 700; color: #22c55e; margin-bottom: 40px; }
+  .solution-steps { display: flex; flex-direction: column; gap: 16px; max-width: 700px; width: 100%; }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: rgba(34,197,94,0.1);
+    border: 1px solid rgba(34,197,94,0.3);
+    border-radius: 12px;
+    padding: 20px 24px;
+    text-align: left;
+  }
+  .step-num {
+    background: #22c55e;
+    color: #000;
+    font-weight: 800;
+    font-size: 18px;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .step h3 { font-size: 16px; font-weight: 600; color: #22c55e; margin-bottom: 4px; }
+  .step p { font-size: 13px; color: #8b949e; }
+
+  /* Slide 4 - Score */
+  .slide-4 { background: linear-gradient(135deg, #0d1117 0%, #1a1f2e 100%); }
+  .slide-4 h2 { font-size: 42px; font-weight: 700; color: #fff; margin-bottom: 40px; }
+  .score-grid { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; max-width: 800px; }
+  .score-card {
+    border-radius: 12px;
+    padding: 24px 32px;
+    font-size: 18px;
+    font-weight: 700;
+    min-width: 160px;
+  }
+  .score-card span { display: block; font-size: 13px; font-weight: 400; margin-top: 6px; opacity: 0.8; }
+  .green  { background: rgba(34,197,94,0.2);  border: 1px solid #22c55e; color: #22c55e; }
+  .yellow { background: rgba(234,179,8,0.2);  border: 1px solid #eab308; color: #eab308; }
+  .orange { background: rgba(249,115,22,0.2); border: 1px solid #f97316; color: #f97316; }
+  .red    { background: rgba(239,68,68,0.2);  border: 1px solid #ef4444; color: #ef4444; }
+  .formula {
+    margin-top: 32px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 20px 40px;
+    font-size: 18px;
+    color: #8b949e;
+  }
+  .formula strong { color: #fff; }
+
+  /* Slide 5 - Thank You */
+  .slide-5 { background: linear-gradient(135deg, #0d1117 0%, #1a1f2e 100%); }
+  .slide-5 .emoji { font-size: 80px; margin-bottom: 24px; }
+  .slide-5 h2 { font-size: 48px; font-weight: 800; color: #ff4444; margin-bottom: 16px; }
+  .slide-5 p { font-size: 20px; color: #8b949e; max-width: 500px; }
+
+  /* Navigation */
+  .nav {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 50px;
+    padding: 12px 24px;
+  }
+  .nav button {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #fff;
+    padding: 8px 24px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
+  }
+  .nav button:hover { background: rgba(255,255,255,0.2); }
+  .nav .counter { font-size: 14px; color: #8b949e; min-width: 50px; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- Slide 1: Title -->
+<div class="slide slide-1 active">
+  <div class="emoji">🧟</div>
+  <h1>Zombie Doc Copilot</h1>
+  <p>AI-powered tool to detect dead, orphaned, and abandoned documents in legal eDiscovery</p>
+</div>
+
+<!-- Slide 2: Problem -->
+<div class="slide slide-2">
+  <h2>❌ The Problem</h2>
+  <div class="problem-grid">
+    <div class="problem-card">
+      <div class="icon">📁</div>
+      <h3>Millions of Documents</h3>
+      <p>Legal teams store massive document collections with no way to identify what is still relevant.</p>
+    </div>
+    <div class="problem-card">
+      <div class="icon">💸</div>
+      <h3>Costs $18,000+ per GB</h3>
+      <p>eDiscovery review is extremely expensive. Reviewing dead documents wastes time and money.</p>
+    </div>
+    <div class="problem-card">
+      <div class="icon">👻</div>
+      <h3>Zombie Documents</h3>
+      <p>Orphaned emails, unsigned contracts, empty files — no owner, no recipients, no purpose.</p>
+    </div>
+    <div class="problem-card">
+      <div class="icon">⚖️</div>
+      <h3>Legal Liability</h3>
+      <p>Retaining wrong documents or missing key ones during litigation creates serious legal risk.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 3: Solution -->
+<div class="slide slide-3">
+  <h2>✅ Our Solution</h2>
+  <div class="solution-steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <h3>Upload Any Document</h3>
+        <p>Supports PDF, DOCX, XLSX, EML, MSG, TXT — all processed locally, no data leaves your device.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <h3>Rules Engine Scans for Zombie Signals</h3>
+        <p>Detects missing ownership, no recipients, empty content, orphaned metadata and more.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <h3>AI Analyzes Content (Groq LLaMA)</h3>
+        <p>Deep content analysis finds context signals that rules alone cannot catch.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div>
+        <h3>Get Score + Recommendation</h3>
+        <p>Every document gets a Zombie Score 0–100 with a clear action: Keep, Review, or Archive.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 4: Scoring -->
+<div class="slide slide-4">
+  <h2>📊 Zombie Scoring System</h2>
+  <div class="score-grid">
+    <div class="score-card green">🟢 0–30<span>Clean Risk — Keep</span></div>
+    <div class="score-card yellow">🟡 31–59<span>Medium Risk — Review</span></div>
+    <div class="score-card orange">🟠 60–79<span>High Risk — Update</span></div>
+    <div class="score-card red">🔴 80–100<span>Critical Risk — Archive</span></div>
+  </div>
+  <div class="formula">
+    <strong>Final Score</strong> = (Rules Score × 55%) + (AI Score × 45%)
+  </div>
+</div>
+
+<!-- Slide 5: Thank You -->
+<div class="slide slide-5">
+  <div class="emoji">🧟</div>
+  <h2>Zombie Doc Copilot</h2>
+  <p>Killing Dead Documents So You Don't Have To</p>
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button onclick="prev()">← Prev</button>
+  <span class="counter" id="counter">1 / 5</span>
+  <button onclick="next()">Next →</button>
+</div>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const counter = document.getElementById('counter');
+
+  function show(n) {
+    slides.forEach(s => s.classList.remove('active'));
+    slides[n].classList.add('active');
+    counter.textContent = (n + 1) + ' / ' + slides.length;
+  }
+
+  function next() {
+    if (current < slides.length - 1) { current++; show(current); }
+  }
+
+  function prev() {
+    if (current > 0) { current--; show(current); }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'Space') next();
+    if (e.key === 'ArrowLeft') prev();
+  });
+</script>
+</body>
+</html>
