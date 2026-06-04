@@ -1,0 +1,62 @@
+Complete the application with demo data and navigation.
+
+TASK 1: Implement loadDemoData() in the Zustand store.
+
+Create 3 pre-analyzed documents:
+
+Document 1:
+  name: "HR_Policy_2018.docx", type: "docx", size: 245000
+  metadata: { modifiedAt: 2018-03-15, author: "admin", wordCount: 3240 }
+  rawText: (include text with these phrases: "Windows 7", "Office 2016", 
+    "superseded by HR Policy 2023", "interim policy", "owner unknown")
+  analysis:
+    zombieScore: 88, riskLevel: "critical", confidenceScore: 85
+    indicators: 5 indicators covering tech keywords + age + ownership
+    recommendations: archive immediately
+    matterName: "Henderson v. Acme Corp", custodian: "Sarah Mitchell"
+    legalHoldStatus: "active", reviewStatus: "flagged"
+
+Document 2:
+  name: "Q3_Financial_Tracker_2019.xlsx", type: "xlsx", size: 189000
+  metadata: { modifiedAt: 2019-09-30, author: "unknown", wordCount: 0 }
+  rawText: (include: "Q3 2019 projections", "legacy reporting format", 
+    "SharePoint 2013", "do not use - replaced")
+  analysis:
+    zombieScore: 74, riskLevel: "high", confidenceScore: 70
+    indicators: 4 indicators
+    recommendations: review before use
+    matterName: "Henderson v. Acme Corp", custodian: "James Okafor"
+    legalHoldStatus: "pending", reviewStatus: "unreviewed"
+
+Document 3:
+  name: "IT_Security_Procedure_v1_DRAFT.pdf", type: "pdf", size: 412000
+  metadata: { modifiedAt: 2020-11-10, author: "IT Department", wordCount: 5100 }
+  rawText: (include: "Internet Explorer", "Java 7", "temporary procedure",
+    "_draft", "v1.", "tbc - awaiting approval")
+  analysis:
+    zombieScore: 65, riskLevel: "high", confidenceScore: 75
+    indicators: 4 indicators
+    recommendations: update required
+    matterName: "Internal Audit 2024", custodian: "IT Department"
+    legalHoldStatus: "none", reviewStatus: "unreviewed"
+
+TASK 2: Add navigation bar to /app/layout.tsx:
+  Logo (shield icon) + "Zombie Doc Copilot"
+  Links: Dashboard | Upload | Demo Data
+  Right side: small badge showing "X documents analyzed"
+
+TASK 3: Fix all TypeScript errors across the project.
+  Run through each file and ensure:
+  - All imports resolve
+  - No 'any' types on critical paths
+  - All async functions have error handling
+
+TASK 4: Add loading skeleton states for:
+  - Analysis page while loading from store
+  - Dashboard charts while no data
+
+TASK 5: Ensure all page navigation works:
+  Upload → Analysis → Report → Dashboard
+  All "back" buttons functional.
+  
+Generate all fixes in one response.

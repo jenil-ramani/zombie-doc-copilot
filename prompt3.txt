@@ -1,0 +1,36 @@
+Build /app/upload/page.tsx completely.
+
+Use shadcn/ui, Tailwind, lucide-react icons. Dark enterprise theme 
+(slate-900 background, slate-800 cards).
+
+Layout:
+1. Top bar: "Matter Name" input + "Custodian" input (wire to store)
+
+2. Drag and drop zone (large, centered):
+   - Dashed border, slate-700
+   - Icon + "Drop files here or click to upload"
+   - Accept: .pdf,.docx,.xlsx,.txt
+   - On drop/select: call parseFile() then analyzeDocument()
+   - Show spinner per file while processing
+
+3. File queue (below drop zone):
+   shadcn Table with columns:
+   - File icon (by type)
+   - Filename
+   - Size (formatted KB/MB)
+   - Type badge (colored: PDF=red, DOCX=blue, XLSX=green, TXT=gray)
+   - Status: "Parsing..." | "Analyzing..." | "Complete" | "Error"
+   - Zombie Score (show after complete, colored by risk)
+   - Action button: "View Analysis" → navigate to /analysis/[id]
+
+4. Bottom: 
+   - "Load Demo Data" button (calls store.loadDemoData(), 
+     then navigate to dashboard)
+   - "View Summary" button (navigate to / if files analyzed)
+
+Processing flow:
+  file dropped → parseFile(file) → analyzeDocument(result) → 
+  store.addFile() → store.setAnalysis() → update status to Complete
+
+Handle errors per file — never crash the whole queue.
+Show toast on completion: "Analysis complete: [filename]"

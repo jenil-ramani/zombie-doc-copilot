@@ -1,0 +1,87 @@
+Add the following NEW features to the zombie document detection app 
+WITHOUT modifying any existing working code. Only add new files and 
+extend existing ones carefully.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FEATURE 1: MSG + EML Email File Support
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Create lib/parsers/email-parser.ts:
+   - Parse .eml files (extract subject, from, to, date, body text)
+   - Parse .msg files (extract same fields from binary format)
+   - Return unified EmailContent type:
+     { subject, sender, recipients, sentDate, body, attachmentCount }
+   - If parsing fails return safe fallback, never throw
+
+2. Update lib/parsers/index.ts:
+   - Add .eml and .msg to the supported extensions list
+   - Route to email-parser for those extensions
+   - Do NOT change existing PDF/DOCX/XLSX/TXT logic
+
+3. Update zombie scoring for emails in lib/intelligence/:
+   - Email stale threshold = 30 days
+   - Missing sender = +25 zombie score
+   - Zero recipients = +15 zombie score
+   - Subject contains "FWD/RE" chain = lower zombie score (active)
+   - Do NOT change scoring for other document types
+
+4. Update upload file picker to accept .msg and .eml extensions
+   - Add to accept attribute only, no other changes
+
+5. Show email metadata in results panel:
+   - Subject line
+   - Sender
+   - Sent date
+   - Attachment count
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FEATURE 2: SQLite Database
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Install dependencies:
+   - better-sqlite3
+   - @types/better-sqlite3
+
+2. Create lib/database/db.ts:
+   - Initialize SQLite database at ./zombie-docs.db
+   - Create tables if not exist:
+     * documents (id, fileName, fileType, documentType, uploadedAt, 
+                  ownerId, lastModified, lastOpened, engagementCount,
+                  isPrivilegeFlagged, hasLegalHold)
+     * detection_results (id, documentId, status, confidence, 
+                          riskLevel, suggestedAction, explanation,
+                          rulesScore, detectedAt)
+     * signals (id, documentId, signalType, signalValue, score, layer)
+
+3. Create lib/database/queries.ts:
+   - saveDocument(doc) → inserts and returns id
+   - saveDetectionResult(result) → inserts result
+   - getAllDocuments() → returns all with detection results joined
+   - getDocumentById(id) → single document with signals
+   - getZombieStats() → count by status, average confidence
+
+4. Create app/api/documents/route.ts:
+   - GET /api/documents → getAllDocuments()
+   - POST /api/documents → saveDocument() then saveDetectionResult()
+
+5. Create app/api/documents/[id]/route.ts:
+   - GET /api/documents/:id → getDocumentById()
+
+6. Create app/api/stats/route.ts:
+   - GET /api/stats → getZombieStats()
+
+7. Update Zustand store to ALSO persist to SQLite via API:
+   - On document upload → POST to /api/documents
+   - On app load → GET /api/documents to hydrate store
+   - Keep localStorage as fallback if API fails
+   - Do NOT remove existing localStorage logic
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+RULES — DO NOT BREAK EXISTING FEATURES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- All existing PDF, DOCX, XLSX, TXT parsing must still work
+- All existing zombie scoring logic must be unchanged
+- All existing UI components must still render
+- All existing routes must still work
+- SQLite is additive — app works even if DB call fails
+- Run npm run build at the end and fix any TypeScript errors

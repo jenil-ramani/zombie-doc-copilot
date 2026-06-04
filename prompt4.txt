@@ -1,0 +1,57 @@
+Build /app/analysis/[id]/page.tsx
+
+This is the main investigation screen. Enterprise styling.
+
+Get fileId from params.id. Load file + analysis from Zustand store.
+
+LAYOUT: Two column (left 1/3, right 2/3)
+
+LEFT PANEL (sticky):
+  - File icon (large, by type)
+  - Filename (truncated)
+  - Size + type
+  - Zombie Score: Large number, colored ring around it
+    Use Recharts RadialBarChart
+    Color: <40=green, 41-60=yellow, 61-80=orange, 81+=red
+  - Risk Level badge (large)
+  - Confidence: small progress bar
+  - eDiscovery fields (read-only display):
+    Matter: [value]
+    Custodian: [value]
+    Legal Hold: [badge]
+    Review Status: [badge]
+  - Button: "Generate Report" → /report/[id]
+  - Button: "← Back to Upload"
+
+RIGHT PANEL: shadcn Tabs
+
+Tab 1: "Evidence" (default tab)
+  Table of all ZombieIndicators:
+  - Category | Evidence (exact text match highlighted) | Severity badge | Points
+  If no indicators: show "No zombie signals detected" green alert
+
+Tab 2: "Timeline"
+  Vertical CSS timeline (no library needed):
+  
+  ● Document Created: [date or "Unknown"]
+    └─ [gap duration if known]
+  ● Last Modified: [date or "Unknown"] 
+    └─ [gap duration]
+  ● Last Opened: [date or "Unknown"]
+    └─ [gap to today]
+  ● Analyzed: [today]
+  
+  Each node: circle + date + description
+  Flag nodes in red if gap > 2 years
+  Static AI insight text below timeline:
+  "Documents with modification gaps exceeding 2 years are 3x more 
+   likely to contain outdated regulatory references."
+
+Tab 3: "Recommendations"
+  One card per recommendation:
+  - Large action badge (color coded)
+  - Priority indicator
+  - Reason text
+  - Suggested next step
+
+Make it look professional. Every empty state handled.

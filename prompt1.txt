@@ -1,0 +1,87 @@
+You are a Staff Engineer building a hackathon MVP: "Zombie Document 
+Intelligence Copilot" — an eDiscovery tool that detects zombie documents.
+
+Do all of this in ONE response:
+
+STEP 1: Create /types/index.ts with these exact interfaces:
+
+export type FileType = 'pdf' | 'docx' | 'xlsx' | 'txt'
+export type RiskLevel = 'critical' | 'high' | 'medium' | 'low' | 'clean'
+export type ActionType = 'archive' | 'delete' | 'review' | 'update' | 'retain'
+export type LegalHoldStatus = 'active' | 'released' | 'pending' | 'none'
+export type ReviewStatus = 'unreviewed' | 'reviewed' | 'flagged'
+
+export interface FileMetadata {
+  createdAt?: Date
+  modifiedAt?: Date
+  lastOpenedAt?: Date
+  author?: string
+  pageCount?: number
+  wordCount?: number
+}
+
+export interface ZombieIndicator {
+  category: string
+  evidence: string
+  severity: RiskLevel
+  points: number
+}
+
+export interface Recommendation {
+  action: ActionType
+  reason: string
+  priority: 'immediate' | 'soon' | 'monitor'
+}
+
+export interface ZombieAnalysis {
+  fileId: string
+  zombieScore: number
+  confidenceScore: number
+  riskLevel: RiskLevel
+  indicators: ZombieIndicator[]
+  recommendations: Recommendation[]
+  analysedAt: Date
+  matterName: string
+  custodian: string
+  legalHoldStatus: LegalHoldStatus
+  reviewStatus: ReviewStatus
+}
+
+export interface UploadedFile {
+  id: string
+  name: string
+  size: number
+  type: FileType
+  uploadedAt: Date
+  rawText: string
+  metadata: FileMetadata
+}
+
+STEP 2: Create /lib/store/useDocumentStore.ts using Zustand:
+
+Store must hold:
+- files: UploadedFile[]
+- analyses: Record<string, ZombieAnalysis>
+- activeFileId: string | null
+- matterName: string  (global, applies to all)
+- custodian: string   (global, applies to all)
+
+Actions:
+- addFile(file: UploadedFile)
+- setAnalysis(fileId: string, analysis: ZombieAnalysis)
+- setActiveFile(id: string)
+- setMatter(name: string, custodian: string)
+- loadDemoData()  ← pre-load 3 fake files with completed analyses
+
+STEP 3: Create this folder structure with empty placeholder files:
+/app/page.tsx               (dashboard)
+/app/upload/page.tsx
+/app/analysis/[id]/page.tsx
+/app/report/[id]/page.tsx
+/lib/parsers/index.ts
+/lib/intelligence/keywords.ts
+/lib/intelligence/scorer.ts
+/types/index.ts
+/lib/store/useDocumentStore.ts
+
+Generate all 3 steps completely. Real working code only.

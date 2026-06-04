@@ -1,0 +1,127 @@
+Add two major features WITHOUT breaking any existing functionality:
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FEATURE 1: Previously Analyzed File Recognition
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+When user uploads a file that already exists in SQLite DB:
+- Match by fileName + fileSize as unique key
+- Do NOT re-analyze it
+- Instead instantly show previous result from DB
+- Show a banner on the result card:
+  "Previously analyzed on [date] — showing saved result"
+- Show a "Re-analyze" button to force fresh analysis if user wants
+
+On dashboard load:
+- Fetch all documents from GET /api/documents
+- Show them in the documents list with a "From Database" badge
+- Stats cards (total analyzed, zombies, critical risk) must 
+  count ALL documents including DB ones not just current session
+- If SQLite is empty or fails, fall back to localStorage silently
+
+On document detail page:
+- If document came from DB show:
+  "First analyzed: [original date]"
+  "Last analyzed: [most recent date]"
+- Show full history if same file was re-analyzed multiple times
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FEATURE 2: AI Content Analysis Layer
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Add Claude AI as a second detection layer on top of existing rules.
+
+1. Create lib/intelligence/ai-analyzer.ts:
+
+   Call Claude API (claude-haiku-3-5 for speed) with this approach:
+   - Send extracted text content + metadata to Claude
+   - Ask Claude to identify zombie signals from actual content
+   - Parse structured response back into signals
+
+   Prompt to send to Claude:
+   """
+   You are a legal document zombie detector for eDiscovery.
+   Analyze this document and identify zombie signals.
+   
+   File: {fileName}
+   Type: {fileType}  
+   Content preview: {first 2000 chars of extracted text}
+   Metadata: {owner, dates, size}
+   
+   Return JSON only:
+   {
+     "aiZombieScore": 0-100,
+     "signals": [
+       { "type": "signal name", "description": "why this is a zombie signal", "severity": "high|medium|low" }
+     ],
+     "contentSummary": "one sentence summary of what this document is about",
+     "recommendation": "Archive|Review|Keep",
+     "reasoning": "2-3 sentence plain English explanation"
+   }
+   
+   Zombie signals to look for in content:
+   - References to outdated laws, regulations, or standards
+   - Mentions of past dates presented as future (e.g. "meeting on Jan 2020")
+   - Superseded terminology or org names
+   - Draft markers (DRAFT, WIP, TODO, TBD, PLACEHOLDER)
+   - Conflicting version numbers in content
+   - References to people who may have left
+   - Outdated pricing, rates, or thresholds
+   - Broken process references
+   """
+
+2. Update lib/intelligence/scorer.ts (add AI layer):
+   - After rules scoring completes, call ai-analyzer
+   - Combine scores: finalScore = (rulesScore * 0.55) + (aiScore * 0.45)
+   - Merge AI signals into existing signals array with layer: "AI"
+   - Use AI contentSummary to populate document summary field
+   - Use AI reasoning as the explanation shown in UI
+   - If AI call fails, fall back to rules-only score silently
+
+3. Add more rules to existing scorer (rules layer):
+
+   New rules to add:
+   - DRAFT in filename = +20 score
+   - OLD, ARCHIVE, BACKUP, COPY, TEMP in filename = +15 score  
+   - v1, v2, _old, _bak suffix in filename = +10 score
+   - File size under 1KB (empty/stub document) = +15 score
+   - File size over 50MB (bloated/unmanaged) = +10 score
+   - No file extension recognized = +10 score
+   - File modified date BEFORE created date = +25 score (metadata corruption)
+   - Last opened same day as created and never again = +15 score (opened once never returned)
+   - OwnerID is a generic email (noreply@, admin@, info@, no-reply@) = +20 score
+   - Document type is "Email" AND no recipients = +25 score
+   - Document type is "Email" AND sender domain mismatch with org = +15 score
+
+4. Show AI analysis in UI:
+   - In evidence tab add "AI Analysis" section
+   - Show AI signals separately from rules signals with "AI" badge
+   - Show contentSummary as document description
+   - Show AI score vs Rules score as two separate bars
+   - Add loading state "AI is reading document content..." during analysis
+
+5. Create app/api/ai-analyze/route.ts:
+   - POST endpoint that accepts document content + metadata
+   - Calls Claude API server-side (keeps API key secure)
+   - Returns structured AI verdict
+   - Add ANTHROPIC_API_KEY to .env.local
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ENVIRONMENT SETUP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Create .env.local if not exists:
+   ANTHROPIC_API_KEY=your-key-here
+
+Install if not already installed:
+   npm install @anthropic-ai/sdk
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+RULES — DO NOT BREAK EXISTING FEATURES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- All existing rules scoring must still run first
+- AI layer is additive — if it fails app still works
+- All existing UI components must still render correctly
+- All existing parsers must still work
+- SQLite persistence must still work
+- Run npm run build at end and fix all TypeScript errors
